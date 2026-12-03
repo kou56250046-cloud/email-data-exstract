@@ -1643,14 +1643,22 @@
     document.addEventListener('drop', async (ev) => {
       ev.preventDefault();
       document.body.classList.remove('dragging');
-      const items = [...(ev.dataTransfer.items || [])];
+      // dataTransfer は await の後に空になるので、ここで同期的に取り出しておく
+      const files = [...(ev.dataTransfer.files || [])];
+      const entries = [...(ev.dataTransfer.items || [])].filter((it) => it.kind === 'file')
+        .map((it) => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
       const out = [];
-      const entries = items.length && items[0].webkitGetAsEntry ? items.map((it) => it.webkitGetAsEntry()).filter(Boolean) : [];
-      if (entries.length) {
+      if (entries.some((e) => e.isDirectory)) {
         showProgress('ファイルを集めています…', 0);
         for (const e of entries) await readEntry(e, out);
-      } else {
-        for (const f of ev.dataTransfer.files) out.push({ file: f, path: f.name });
+      }
+      // file:// で開いたとき Chrome は entry.file() を失敗させることがある。ファイルは直接受け取る
+      if (!out.length) for (const f of files) out.push({ file: f, path: f.name });
+      if (!out.length) {
+        showProgress(entries.some((e) => e.isDirectory)
+          ? 'フォルダの中を読めませんでした。「フォルダを選ぶ」から読み込んでください'
+          : 'ドロップされたファイルを受け取れませんでした。Outlook から直接ドラッグした場合は、いったんフォルダに保存してからドロップするか「ファイルを選ぶ」を使ってください', 1, true);
+        return;
       }
       addFiles(out);
     });

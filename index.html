@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- メールは機密。外部への通信を一切させない -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xed40NYXBK/3DMm69gTXD36yMDc5Z3jq+rapSrHeow0=' 'sha256-TnVrBoiCv9UuNh2hyB1iAK1xph0S9pThWkpTCxAXIhE=' 'sha256-4wp7SOxJX93zL41inRH/EPiD6yQe9N9GIicPtVjgR5c=' 'sha256-wSWnIu3+57iT0SnTR3HloFMkte1hLhVcQ8yWNC2Lfus=' 'sha256-dhzKnDoCyYwJOvLX2HJ+WbaozTziASUY/38to3kB41Q=' 'sha256-RwvT3XHO6WjjKNy9hBFZXbhYbKXpZL6r0gtTA+P0A4g=' 'sha256-nmC+FhIVEpamFXHpqm/XswB060aDbkOqCcp62cm7SX0=' 'sha256-IBoAYrWMKRvyGkMzXy3tJymTqzKfedl519hLTeFTtfM=' 'sha256-h/ozdTDhs4TNeyKBVa9iWwwwdyC9YYVppzRPu5kAnBg=' 'sha256-YPl5R7uPeJg94NAag85bXooBwbAl9GvpfuQCZm3CRiM=' 'sha256-v2+tul2u8aVoiBlXc5jBopcU1axxUfBKsVoeoi6AUHU=' 'sha256-vcW06qHLrFOZBtbOvAnetYHRB3a9sSCad59Cv/436M8=' 'sha256-2kzieaoIXQWY+AQqk7FtEM/rYt9ItSwKRPJoyX6xjG4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src blob: data:; connect-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xed40NYXBK/3DMm69gTXD36yMDc5Z3jq+rapSrHeow0=' 'sha256-TnVrBoiCv9UuNh2hyB1iAK1xph0S9pThWkpTCxAXIhE=' 'sha256-4wp7SOxJX93zL41inRH/EPiD6yQe9N9GIicPtVjgR5c=' 'sha256-wSWnIu3+57iT0SnTR3HloFMkte1hLhVcQ8yWNC2Lfus=' 'sha256-dhzKnDoCyYwJOvLX2HJ+WbaozTziASUY/38to3kB41Q=' 'sha256-RwvT3XHO6WjjKNy9hBFZXbhYbKXpZL6r0gtTA+P0A4g=' 'sha256-nmC+FhIVEpamFXHpqm/XswB060aDbkOqCcp62cm7SX0=' 'sha256-IBoAYrWMKRvyGkMzXy3tJymTqzKfedl519hLTeFTtfM=' 'sha256-h/ozdTDhs4TNeyKBVa9iWwwwdyC9YYVppzRPu5kAnBg=' 'sha256-YPl5R7uPeJg94NAag85bXooBwbAl9GvpfuQCZm3CRiM=' 'sha256-v2+tul2u8aVoiBlXc5jBopcU1axxUfBKsVoeoi6AUHU=' 'sha256-vcW06qHLrFOZBtbOvAnetYHRB3a9sSCad59Cv/436M8=' 'sha256-46213pmiX24RigrKysTgJJvuudXT90D2N+UBXJA8FDQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src blob: data:; connect-src 'none'; form-action 'none'">
 <title>msg メール抽出・分類</title>
 <style>
 :root {
@@ -4352,7 +4352,8 @@ body.with-detail .list .snip { display: none; }
     for (const [k, v] of rows) if (v) t.appendChild(el('tr', null, [el('th', { text: k }), el('td', { text: v })]));
     wrap.appendChild(t);
 
-    wrap.appendChild(renderAttachments(msg, depth));
+    const atts = renderAttachments(msg, depth);
+    if (atts) wrap.appendChild(atts);
 
     const hasHtml = !!msg.bodyHtml;
     const body = el('div', { class: 'body' });
@@ -4430,7 +4431,9 @@ body.with-detail .list .snip { display: none; }
         box.appendChild(ids);
       }
     } catch (e) {
+      if (seq !== detailSeq) return;
       loading.textContent = '読み込めませんでした: ' + e.message;
+      if (!loading.isConnected) box.appendChild(loading);
     }
   }
 

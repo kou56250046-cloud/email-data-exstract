@@ -793,7 +793,8 @@
     for (const [k, v] of rows) if (v) t.appendChild(el('tr', null, [el('th', { text: k }), el('td', { text: v })]));
     wrap.appendChild(t);
 
-    wrap.appendChild(renderAttachments(msg, depth));
+    const atts = renderAttachments(msg, depth);
+    if (atts) wrap.appendChild(atts);
 
     const hasHtml = !!msg.bodyHtml;
     const body = el('div', { class: 'body' });
@@ -871,7 +872,9 @@
         box.appendChild(ids);
       }
     } catch (e) {
+      if (seq !== detailSeq) return;
       loading.textContent = '読み込めませんでした: ' + e.message;
+      if (!loading.isConnected) box.appendChild(loading);
     }
   }
 
